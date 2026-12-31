@@ -1,0 +1,187 @@
+{
+  "scoreboard": "1",
+  "property": "flashy-ledger",
+  "plan": "Flashy Rails, ledger and wallet",
+  "takenAt": "2026-12-31T18:05:03.854Z",
+  "window": {
+    "since": "2026-12-31",
+    "in90DaysDueBy": "2027-03-31",
+    "in12MonthsDueBy": "2027-12-31"
+  },
+  "summary": {
+    "figures": 5,
+    "measured": 1,
+    "floor": 1,
+    "unread": 0,
+    "absent": 3,
+    "targetCellsDeclared": {
+      "of": 10,
+      "share": 0.7
+    },
+    "reachedNothing": false
+  },
+  "figures": [
+    {
+      "id": "invariant-nights",
+      "question": "How many consecutive nights has the gold ledger's reconciliation invariant passed?",
+      "unit": "nights",
+      "source": {
+        "name": "The public invariant read on flashynetwork.com",
+        "locator": "https://www.flashynetwork.com/api/v1/public/ledger/invariant/"
+      },
+      "state": "floor",
+      "value": 1,
+      "note": "The latest run (2026-12-31T04:34:57.859Z) passed, with drift 0 over 1078 customers. The route publishes one run and no history, so the streak itself is unreadable from any public surface — this is a floor, not the figure.",
+      "targets": {
+        "in90Days": {
+          "at": "least",
+          "value": 7,
+          "basis": "rails-04 — 'Done when: 7 consecutive passing runs.'",
+          "dueBy": "2027-03-31"
+        },
+        "in12Months": {
+          "stated": false,
+          "reason": "rails-04 states one bar, seven consecutive passing nights, and the plan prints no separate twelve-month cell; once the streak is held the figure stops being a milestone and becomes a standing condition.",
+          "dueBy": "2027-12-31"
+        }
+      },
+      "progress": {
+        "in90Days": {
+          "of": 7,
+          "share": 0.142857,
+          "atLeast": true
+        },
+        "in12Months": null
+      }
+    },
+    {
+      "id": "rails-holders",
+      "question": "How many distinct holders hold a balance on Flashy Rails?",
+      "unit": "holders",
+      "source": {
+        "name": "Flashy Rails' own settlement explorer",
+        "locator": "https://flashy-rails-ykprsw5hja-ew.a.run.app/v1/explorer"
+      },
+      "state": "absent",
+      "value": null,
+      "reason": "No public surface publishes a holder count: the rail explorer answers with content-free entries only.",
+      "related": {
+        "figure": "settlement-log-size",
+        "question": "How many entries does the rail settlement log hold?",
+        "value": 1,
+        "note": "A different question, reported beside this one and never as the holder count. The oldest entry the explorer returned occurred 2026-09-07T15:33:18.531Z."
+      },
+      "targets": {
+        "in90Days": {
+          "at": "least",
+          "value": 100,
+          "basis": "rails-09 — 'Scoreboard 90-day target: 100 holders on Rails; today 0.'",
+          "dueBy": "2027-03-31"
+        },
+        "in12Months": {
+          "at": "least",
+          "value": 800000,
+          "basis": "rails-12 — 'Scoreboard 12-month target: 800,000+ holders.'",
+          "dueBy": "2027-12-31"
+        }
+      },
+      "progress": {
+        "in90Days": null,
+        "in12Months": null
+      }
+    },
+    {
+      "id": "reconciliation-differences",
+      "question": "How many differences did the daily rail reconciliation report find?",
+      "unit": "differences",
+      "source": {
+        "name": "The daily rail reconciliation report",
+        "locator": null
+      },
+      "state": "absent",
+      "value": null,
+      "reason": "No daily reconciliation report exists anywhere in this estate: rails-09, which would create it, is outstanding, and no surface on any property publishes a reconciliation difference count. A zero printed here would mean nothing is reconciled, not that nothing differs.",
+      "targets": {
+        "in90Days": {
+          "at": "most",
+          "value": 0,
+          "basis": "rails-09 — 'Done when: 14 days with zero reconciliation differences.'",
+          "dueBy": "2027-03-31"
+        },
+        "in12Months": {
+          "at": "most",
+          "value": 0,
+          "basis": "rails-17 — each further book 'reconciled for 14 days'; the bound does not loosen as books are added.",
+          "dueBy": "2027-12-31"
+        }
+      },
+      "progress": {
+        "in90Days": null,
+        "in12Months": null
+      }
+    },
+    {
+      "id": "rehearsal-clean-days",
+      "question": "How many clean days has the 30-day testnet rehearsal recorded?",
+      "unit": "days",
+      "source": {
+        "name": "The pilot testnet rehearsal record",
+        "locator": null
+      },
+      "state": "absent",
+      "value": null,
+      "reason": "flashyos docs/wallet/pilot-testnet-rehearsal.md prescribes that each morning one person 'writes one line in the org's memory'. A line in a person's memory is not a record a reader can count, so no machine-readable rehearsal day record exists; rails-15 also reports the rehearsal as not started, for want of an environment with RPC egress.",
+      "targets": {
+        "in90Days": {
+          "stated": false,
+          "reason": "rails-15 records only '0 started today' for the near term and sets the thirty-day figure at twelve months; a partial rehearsal count is not a bar the plan names, and a rehearsal that restarts on a failed day has no meaningful partial anyway.",
+          "dueBy": "2027-03-31"
+        },
+        "in12Months": {
+          "at": "least",
+          "value": 30,
+          "basis": "rails-15 — 'Done when: 30 clean days recorded'; 'Scoreboard: 0 started today, 30 complete at 12 months.'",
+          "dueBy": "2027-12-31"
+        }
+      },
+      "progress": {
+        "in90Days": null,
+        "in12Months": null
+      }
+    },
+    {
+      "id": "fee-bearing-settlements",
+      "question": "How many sealed cross-org settlements carry a fee?",
+      "unit": "settlements",
+      "source": {
+        "name": "The FlashyOS public settlement feed",
+        "locator": "https://api.flashyos.com/api/v1/public/settlements"
+      },
+      "state": "measured",
+      "value": 0,
+      "note": "0 of 12 sealed payload(s) carry a key naming a fee. The keys the payloads do carry are: agents, initiativeId, name, outcome, participantOrgSlugs, resolvedAt, resolvedBy.",
+      "denominator": 12,
+      "targets": {
+        "in90Days": {
+          "stated": false,
+          "reason": "rails-18's done-when is 'the first fee-bearing settlement is sealed', which implies one, but the plan prints no ninety-day cell and this reader will not invent the figure it is for; the price itself (0.5%, capped) is unsigned.",
+          "dueBy": "2027-03-31"
+        },
+        "in12Months": {
+          "at": "least",
+          "value": 100,
+          "basis": "rails-18 — 'Scoreboard: 0 today, first 100 at 12 months.'",
+          "dueBy": "2027-12-31"
+        }
+      },
+      "progress": {
+        "in90Days": null,
+        "in12Months": {
+          "of": 100,
+          "share": 0,
+          "atLeast": false
+        }
+      }
+    }
+  ]
+}

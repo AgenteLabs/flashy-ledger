@@ -45,6 +45,7 @@
     "check": "npm run typecheck && npm run lint && npm run coverage && npm run test:standalone",
     "prepare": "npm run build",
     "bolt": "node scripts/bolt.mjs",
+    "scoreboard": "node scripts/scoreboard.mjs",
     "directory": "node scripts/directory.mjs",
     "directory:check": "node scripts/directory.mjs && node scripts/check-directory.mjs --external person/michael"
   },

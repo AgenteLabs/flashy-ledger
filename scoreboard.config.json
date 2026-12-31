@@ -1,0 +1,107 @@
+{
+  "scoreboard": "1",
+  "property": "flashy-ledger",
+  "plan": "Flashy Rails, ledger and wallet",
+  "register": "flashyos docs/roadmap/fortune10.json",
+  "window": {
+    "since": "2026-12-31",
+    "whySince": "The first day any of the five figures had a dated reading and a named source. The plan published targets with no baseline, so there was nothing to measure movement against; this is that baseline, not the day the plan was written.",
+    "days": { "in90Days": 90, "in12Months": 365 }
+  },
+  "figures": [
+    {
+      "id": "invariant-nights",
+      "question": "How many consecutive nights has the gold ledger's reconciliation invariant passed?",
+      "unit": "nights",
+      "reader": "invariantRun",
+      "targets": {
+        "in90Days": { "at": "least", "value": 7, "basis": "rails-04 — 'Done when: 7 consecutive passing runs.'" },
+        "in12Months": {
+          "stated": false,
+          "reason": "rails-04 states one bar, seven consecutive passing nights, and the plan prints no separate twelve-month cell; once the streak is held the figure stops being a milestone and becomes a standing condition."
+        }
+      },
+      "source": {
+        "name": "The public invariant read on flashynetwork.com",
+        "kind": "http",
+        "locator": "https://www.flashynetwork.com/api/v1/public/ledger/invariant/",
+        "answers": "The most recent nightly run only: its verdict, its drift and its date. It carries no run history, so it can establish a floor on the streak and can never establish the streak itself.",
+        "behind": "ClaimYour.Gold's ledger_invariant_runs collection, which holds every run and is reachable only with a read-only Mongo credential."
+      }
+    },
+    {
+      "id": "rails-holders",
+      "question": "How many distinct holders hold a balance on Flashy Rails?",
+      "unit": "holders",
+      "reader": "railHolders",
+      "targets": {
+        "in90Days": { "at": "least", "value": 100, "basis": "rails-09 — 'Scoreboard 90-day target: 100 holders on Rails; today 0.'" },
+        "in12Months": { "at": "least", "value": 800000, "basis": "rails-12 — 'Scoreboard 12-month target: 800,000+ holders.'" }
+      },
+      "source": {
+        "name": "Flashy Rails' own settlement explorer",
+        "kind": "http",
+        "locator": "https://flashy-rails-ykprsw5hja-ew.a.run.app/v1/explorer",
+        "answers": "The settlement log's head and its entries, each entry content-free: a sequence number, a hash, a kind and a time. No holder appears in it, so this surface cannot answer a holder count at all — it bounds settlements, which is a different question.",
+        "behind": "The rail's own holder balances, which no public endpoint publishes."
+      }
+    },
+    {
+      "id": "reconciliation-differences",
+      "question": "How many differences did the daily rail reconciliation report find?",
+      "unit": "differences",
+      "reader": "reconciliationReport",
+      "targets": {
+        "in90Days": { "at": "most", "value": 0, "basis": "rails-09 — 'Done when: 14 days with zero reconciliation differences.'" },
+        "in12Months": { "at": "most", "value": 0, "basis": "rails-17 — each further book 'reconciled for 14 days'; the bound does not loosen as books are added." }
+      },
+      "source": {
+        "name": "The daily rail reconciliation report",
+        "kind": "none",
+        "locator": null,
+        "answers": null,
+        "absentBecause": "No daily reconciliation report exists anywhere in this estate: rails-09, which would create it, is outstanding, and no surface on any property publishes a reconciliation difference count. A zero printed here would mean nothing is reconciled, not that nothing differs."
+      }
+    },
+    {
+      "id": "rehearsal-clean-days",
+      "question": "How many clean days has the 30-day testnet rehearsal recorded?",
+      "unit": "days",
+      "reader": "rehearsalRecord",
+      "targets": {
+        "in90Days": {
+          "stated": false,
+          "reason": "rails-15 records only '0 started today' for the near term and sets the thirty-day figure at twelve months; a partial rehearsal count is not a bar the plan names, and a rehearsal that restarts on a failed day has no meaningful partial anyway."
+        },
+        "in12Months": { "at": "least", "value": 30, "basis": "rails-15 — 'Done when: 30 clean days recorded'; 'Scoreboard: 0 started today, 30 complete at 12 months.'" }
+      },
+      "source": {
+        "name": "The pilot testnet rehearsal record",
+        "kind": "none",
+        "locator": null,
+        "answers": null,
+        "absentBecause": "flashyos docs/wallet/pilot-testnet-rehearsal.md prescribes that each morning one person 'writes one line in the org's memory'. A line in a person's memory is not a record a reader can count, so no machine-readable rehearsal day record exists; rails-15 also reports the rehearsal as not started, for want of an environment with RPC egress."
+      }
+    },
+    {
+      "id": "fee-bearing-settlements",
+      "question": "How many sealed cross-org settlements carry a fee?",
+      "unit": "settlements",
+      "reader": "feeBearingSettlements",
+      "targets": {
+        "in90Days": {
+          "stated": false,
+          "reason": "rails-18's done-when is 'the first fee-bearing settlement is sealed', which implies one, but the plan prints no ninety-day cell and this reader will not invent the figure it is for; the price itself (0.5%, capped) is unsigned."
+        },
+        "in12Months": { "at": "least", "value": 100, "basis": "rails-18 — 'Scoreboard: 0 today, first 100 at 12 months.'" }
+      },
+      "source": {
+        "name": "The FlashyOS public settlement feed",
+        "kind": "http",
+        "locator": "https://api.flashyos.com/api/v1/public/settlements",
+        "answers": "Every sealed settlement with its full sealed payload, so a fee a payload carried would be visible here. The denominator is the settlements the feed returned, and a count over an empty feed is refused rather than published as a zero.",
+        "behind": null
+      }
+    }
+  ]
+}

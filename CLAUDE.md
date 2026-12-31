@@ -206,6 +206,56 @@ Neither is this spec's concern to enforce — this module stays exactly as it
 was, with this section recording that the alternative was considered and
 measured, not skipped.
 
+## The scoreboard is read, not typed
+
+The Flashy Rails plan publishes five figures with 90-day and 12-month targets.
+`scoreboard.config.json` is the board, `scripts/scoreboard.mjs` the reader and
+`scoreboard.reading.json` the dated reading — **regenerated, never
+hand-edited** (`npm run scoreboard -- --write`). `docs/scoreboard.md` is the
+full account; `tests/scoreboard.test.mjs` holds it, offline, with `fetch`
+injected.
+
+**Four states, and collapsing any two is the lie this exists to stop.**
+`measured` — the source answered the question. `floor` — the source answered a
+WEAKER question that bounds the answer from below, published as "at least n"
+and never as n. `unread` — we asked and could not read; a fact about US, and it
+enters no ratio. `absent` — nothing anywhere publishes the figure; a fact about
+the ESTATE, and **never a zero**, because "no reconciliation report exists" and
+"the reconciliation found no differences" need opposite responses. A figure
+that is not `measured` or `floor` carries `value: null`, and the renderer
+refuses to put a digit on its head line.
+
+**Four of the five figures were recorded as 0 and three of those zeros were not
+measurements** (read 2026-12-31). `invariant-nights` is a FLOOR of 1 and can
+never be more from a public surface: the invariant route publishes the latest
+run and no history, so a seven-night target has no seven-night reader — closing
+that is one route on flashynetwork.com, not work here. `rails-holders` is
+ABSENT because the rail's explorer answers a different question: it is
+readable (the URL the single `railhead/1` leaf names in its `ref`) and its
+entries are content-free, so the "0 holders" was the settlement log's size —
+**1**, one `EARN` of 2026-09-07 — standing in for a holder count. The log size
+is reported BESIDE the figure, labelled as the different question it is.
+`reconciliation-differences` and `rehearsal-clean-days` are ABSENT: no
+reconciliation report exists (rails-09), and the rehearsal record is "one line
+in the org's memory", which is not a record a reader can count.
+`fee-bearing-settlements` is the one genuine measured zero — 0 of 12 sealed
+payloads, none carrying a fee key.
+
+**Three of the ten target cells are not stated by the plan**, each with its
+reason; the reader publishes the declared share as a ratio of ten, never as a
+count, because adding a figure with two undeclared cells satisfies a count and
+lowers the share.
+
+**A redirect is refused and named, never followed** — it quietly changes which
+host answered and the reading names the host. That is why the invariant locator
+carries its trailing slash: the bare path 308s.
+
+**It is a floor, never a gate.** A run that reaches nothing keeps the previous
+reading and exits 0. `--check` goes red on one thing only: a figure that was
+readable and no longer is. A number moving away from its target is news about
+the world; losing the ability to read it is a defect, and it is the one that
+looks like nothing.
+
 ## Publishing
 
 `publishConfig` targets `https://registry.npmjs.org/` with public access, and
