@@ -325,10 +325,20 @@ const BOOKKEEPING_RE = new RegExp(
  */
 const AUTOMATION_SUBJECTS = [
   'Adoption signal: ', // adoption-signal.yml
+  'Estate citizenship: read ', // estate-citizenship.yml
   'Registry: re-verified ', // registry.yml
   'Estate graph: reassembled ', // graph.yml
   'Estate record: merged ', // estate-record.yml
   'scoreboard: the estate, read ', // scoreboard.yml
+  'Flashy Mind: nightly compile ', // mind-nightly.yml
+  'Fortune 10 register: the reading for ', // fortune10.yml
+  // The two ship-integrity readings, the second of them hourly. This copy is
+  // the one the emitter workflow RUNS, and it trailed src/git.ts by two
+  // subjects before these were added there and by four after: a register
+  // corrected in the package and not in the file that executes corrects
+  // nothing. src/vendor.test.ts now derives its cases from the package's list.
+  'Published: read ', // published.yml
+  'Production: read ', // production.yml
 ]
 // Anchored on the date, so a person writing "Estate record: merged, finally"
 // is still a person. What identifies these is the prefix AND the stamp.
@@ -461,6 +471,8 @@ export function isDevlogWorthy(commit) {
   if (isIntegrationMerge(commit.subject)) return false
   if (isOwnBookkeeping(commit.subject)) return false
   if (SKIP_MARKER_RE.test(commit.subject ?? '')) return false
+  // The line a reader is shown obeys the same rule as the subject it replaces.
+  if (SKIP_MARKER_RE.test(pullRequestTitle(commit) ?? '')) return false
   if (isMachineAddress(commit.authorEmail)) return false
   return true
 }
@@ -471,6 +483,30 @@ export function summaryFromSubject(subject) {
   if (!trimmed) return trimmed
   const capitalised = trimmed[0].toUpperCase() + trimmed.slice(1)
   return capitalised.length > MAX_SUMMARY ? capitalised.slice(0, MAX_SUMMARY) : capitalised
+}
+
+// A git trailer, not a title. A hyphenated token is never a conventional-commit
+// type, so `feat: …` and `Slice 1: …` are not mistaken for one.
+const TRAILER_LINE_RE = /^(kind|[a-z]+(?:-[a-z]+)+):\s/i
+
+// GitHub writes a merge commit as `Merge pull request #NN from <org>/<branch>`
+// with the pull request's real title as the first line of the BODY. On a
+// repository that merges rather than squashes, `--first-parent` makes that
+// subject nearly every line of the devlog (26 of an outside adopter's first
+// 28). Undefined — keep the subject — when the commit is not a pull-request
+// merge, has no body, or its body opens with a trailer.
+export function pullRequestTitle(commit) {
+  if (!isPullRequestMerge(commit.subject)) return undefined
+  const first = (commit.body ?? '')
+    .split('\n')
+    .map((line) => line.trim())
+    .find((line) => line.length > 0)
+  if (!first || TRAILER_LINE_RE.test(first)) return undefined
+  return first
+}
+
+export function summaryFromCommit(commit) {
+  return summaryFromSubject(pullRequestTitle(commit) ?? commit.subject)
 }
 
 // `prBase` is already `https://github.com/<org>/<repo>/pull/` in every
@@ -494,7 +530,7 @@ export function devlogEntriesFromCommits(commits, options) {
       return {
         id: `devlog/${repoSlug}/${short}`,
         at: commit.at,
-        summary: summaryFromSubject(commit.subject),
+        summary: summaryFromCommit(commit),
         commitSha: sha,
         ref,
       }

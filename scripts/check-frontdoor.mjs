@@ -87,6 +87,35 @@ if (!Array.isArray(door.rungs) || !door.rungs.length) {
       err(`lane "${l.id}" requires rung ${l.minRung}, which this door does not publish`)
 }
 
+// §7. Two implementations of one rule that disagree is the failure this estate
+// has already paid for — eleven copies of the charter checker agreed with each
+// other and disagreed with the spec in four places. So the vendored copy
+// learns `speaks` the same day the package does, rather than accepting a door
+// the reference refuses.
+if (door.speaks !== undefined) {
+  if (!Array.isArray(door.speaks)) {
+    err('speaks must be an array of surfaces this organisation serves')
+  } else {
+    const spoken = new Set()
+    for (const s of door.speaks) {
+      if (!s || typeof s !== 'object') { err('a speaks entry must be an object'); continue }
+      if (typeof s.profile !== 'string' || !s.profile.trim()) {
+        err("a spoken surface must name the standard's own identifier")
+        continue
+      }
+      if (spoken.has(s.profile)) err(`surface "${s.profile}" is declared twice`)
+      spoken.add(s.profile)
+      if (!isUrl(s.url))
+        err(`surface "${s.profile}" needs an https url — a pointer nobody can fetch is not a pointer`)
+      if (s.spec !== undefined && !isUrl(s.spec))
+        err(`surface "${s.profile}" has a spec link that is not an https url`)
+      const extra = Object.keys(s).filter(k => !['profile', 'url', 'spec'].includes(k))
+      if (extra.length)
+        err(`surface "${s.profile}" restates ${extra.join(', ')} — a pointer is a link, never a copy`)
+    }
+  }
+}
+
 const errors = problems.filter(([lvl]) => lvl === 'error')
 const label = `${door.property ?? path} — ${door.lanes?.length ?? 0} lane(s) · ${door.rungs?.length ?? 0} rung(s)`
 console.log(`\n  ${label} · ${problems.length} problem(s)\n`)
