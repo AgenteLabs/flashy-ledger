@@ -2,7 +2,7 @@
   "scoreboard": "1",
   "property": "flashy-ledger",
   "plan": "Flashy Rails, ledger and wallet",
-  "takenAt": "2026-12-31T18:05:03.854Z",
+  "takenAt": "2026-12-31T18:39:44.194Z",
   "window": {
     "since": "2026-12-31",
     "in90DaysDueBy": "2027-03-31",
@@ -27,7 +27,15 @@
       "unit": "nights",
       "source": {
         "name": "The public invariant read on flashynetwork.com",
-        "locator": "https://www.flashynetwork.com/api/v1/public/ledger/invariant/"
+        "locator": "https://www.flashynetwork.com/api/v1/public/ledger/invariant/",
+        "answered": [
+          {
+            "locator": "https://www.flashynetwork.com/api/v1/public/ledger/invariant/",
+            "status": 200,
+            "bytes": 4136,
+            "prefix": "{\"never_run\":false,\"last_run\":\"2026-12-31T04:34:57.859Z\",\"result\":\"pass\",\"sum_en"
+          }
+        ]
       },
       "state": "floor",
       "value": 1,
@@ -60,7 +68,15 @@
       "unit": "holders",
       "source": {
         "name": "Flashy Rails' own settlement explorer",
-        "locator": "https://flashy-rails-ykprsw5hja-ew.a.run.app/v1/explorer"
+        "locator": "https://flashy-rails-ykprsw5hja-ew.a.run.app/v1/explorer",
+        "answered": [
+          {
+            "locator": "https://flashy-rails-ykprsw5hja-ew.a.run.app/v1/explorer",
+            "status": 200,
+            "bytes": 283,
+            "prefix": "{\"head\":{\"size\":1,\"root\":\"0x3d1219a99b3329ab85627c3f50f3d7fedfe2f0fb5f3a73a5806a"
+          }
+        ]
       },
       "state": "absent",
       "value": null,
@@ -96,7 +112,8 @@
       "unit": "differences",
       "source": {
         "name": "The daily rail reconciliation report",
-        "locator": null
+        "locator": null,
+        "answered": null
       },
       "state": "absent",
       "value": null,
@@ -126,7 +143,8 @@
       "unit": "days",
       "source": {
         "name": "The pilot testnet rehearsal record",
-        "locator": null
+        "locator": null,
+        "answered": null
       },
       "state": "absent",
       "value": null,
@@ -155,7 +173,15 @@
       "unit": "settlements",
       "source": {
         "name": "The FlashyOS public settlement feed",
-        "locator": "https://api.flashyos.com/api/v1/public/settlements"
+        "locator": "https://api.flashyos.com/api/v1/public/settlements",
+        "answered": [
+          {
+            "locator": "https://api.flashyos.com/api/v1/public/settlements",
+            "status": 200,
+            "bytes": 9406,
+            "prefix": "{\"settlements\":[{\"initiativeId\":\"cmtovnj8q00jg88wojeysbsus\",\"name\":\"FlashyOS \\u00d7 G"
+          }
+        ]
       },
       "state": "measured",
       "value": 0,

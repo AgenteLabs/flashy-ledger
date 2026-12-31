@@ -365,3 +365,81 @@ test('the committed reading answers the committed config, figure for figure', ()
   // reading nobody reads.
   assert.ok(render(reading).includes(reading.figures[0].id))
 })
+
+// ── The gap an adversarial reader found in this file's own first version ─────
+//
+// Every test above holds the READER. Nothing held the committed READING. A
+// verifier proved it the obvious way: hand-typing `rails-holders` from
+// `absent/null` to `measured`, value 48213, note "Flashy Rails now serves
+// 48,213 distinct holders" — and the whole suite stayed green: 31 scoreboard
+// tests, 78 standalone, 301 vitest, lint clean. A number nobody read, in the
+// published artifact, on the one item whose purpose is that a figure is read
+// and not typed.
+//
+// These cases close as much of it as can be closed offline. They do not prove
+// a number — only the source can, and only when it was asked. They make a
+// fabricated one require a forged transcript beside it.
+
+test('a figure that claims a number carries a transcript of its source answering', () => {
+  const reading = JSON.parse(readFileSync(READING_PATH, 'utf8'))
+  let claimed = 0
+  for (const row of reading.figures) {
+    if (row.state !== 'measured' && row.state !== 'floor') continue
+    claimed += 1
+    assert.ok(
+      Array.isArray(row.source.answered) && row.source.answered.length > 0,
+      `${row.id}: claims a ${row.state} value of ${row.value} and records nothing its locator served. ` +
+        'A figure read from an https locator carries what that locator answered, or it is a typed number.',
+    )
+    for (const answer of row.source.answered) {
+      assert.equal(answer.locator, row.source.locator, `${row.id}: a transcript for a locator the row does not name`)
+      assert.ok(Number.isInteger(answer.status) && answer.status >= 100, `${row.id}: a transcript with no status`)
+      assert.ok(Number.isInteger(answer.bytes) && answer.bytes >= 0, `${row.id}: a transcript with no byte count`)
+      assert.equal(typeof answer.prefix, 'string', `${row.id}: a transcript with no prefix of what was served`)
+      // Printable ASCII only. A mis-encoded body must not smuggle escape
+      // sequences into a committed file or a commit message.
+      assert.doesNotMatch(answer.prefix, /[^\x20-\x7e]/, `${row.id}: an unescaped byte reached the transcript`)
+    }
+  }
+  // The vacuity guard. This test's population is the figures claiming a number,
+  // and a board where nothing is readable would make every assertion above
+  // unreachable — which is a real state of the world and must not read the same
+  // as a matcher that stopped finding them.
+  assert.ok(claimed > 0, 'no figure in the committed reading claims a number — if that is true, say so here rather than passing silently')
+})
+
+test('a figure nothing publishes records no answer, because there was nothing to ask', () => {
+  const reading = JSON.parse(readFileSync(READING_PATH, 'utf8'))
+  const unsourced = reading.figures.filter((r) => r.source.locator === null)
+  assert.ok(unsourced.length > 0, 'the committed board declares no unsourced figure — this case moves with it')
+  for (const row of unsourced) {
+    assert.equal(row.source.answered, null, `${row.id}: has no locator and yet recorded an answer`)
+    assert.equal(row.value, null, `${row.id}: has no locator and yet carries a number`)
+  }
+})
+
+test('the reader REFUSES the exact figure a verifier fabricated', async () => {
+  // Driven, not asserted: the fabrication is pushed through `readScoreboard`
+  // with a reader that returns a measured number and a fetch that is never
+  // called, which is precisely the shape of a hand-typed value.
+  const config = {
+    scoreboard: '1',
+    property: COMMITTED.property,
+    plan: COMMITTED.plan,
+    register: COMMITTED.register,
+    window: COMMITTED.window,
+    figures: [{ ...COMMITTED.figures.find((f) => f.id === 'rails-holders'), reader: 'fabricated' }],
+  }
+  const fetchNeverCalled = async () => {
+    throw new Error('the fabricated reader must not reach the network')
+  }
+  await assert.rejects(
+    readScoreboard({
+      config,
+      fetch: fetchNeverCalled,
+      readers: { fabricated: async () => ({ state: 'measured', value: 48213, note: 'Flashy Rails now serves 48,213 distinct holders.' }) },
+    }),
+    /carries no transcript of its source answering/,
+    'a measured number with nothing behind it was accepted',
+  )
+})

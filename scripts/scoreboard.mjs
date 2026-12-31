@@ -64,6 +64,7 @@ export const MIN_REASON = 40
 
 const FETCH_TIMEOUT_MS = 20_000
 const MAX_BYTES = 8_000_000
+const PREFIX_CAP = 80
 
 class SourceUnread extends Error {}
 
@@ -80,7 +81,25 @@ const unread = (reason) => ({ state: 'unread', value: null, reason })
 // https only, a redirect refused and named, a byte cap and a timeout. A
 // redirect is refused rather than followed because the thing a redirect would
 // quietly change is WHICH host answered, and this reading names the host.
-async function get(url, fetchImpl) {
+/**
+ * A short, escaped prefix of what a source actually served.
+ *
+ * flashyid's status probe keeps this helper for the same reason: a finding that
+ * needs a second manual step is half a finding. Everything outside printable
+ * ASCII is escaped, so a byte-order mark shows up visibly rather than vanishing
+ * — a cause worth telling apart from an HTML fallback — and a mis-encoded body
+ * cannot smuggle escape sequences into a commit message. Capped, because this
+ * travels into a committed file. Every locator here is public and
+ * unauthenticated, so the prefix carries nothing that was not already served to
+ * anyone who asked; NEVER point it at an authenticated response.
+ */
+function served(body) {
+  return [...String(body).slice(0, PREFIX_CAP)]
+    .map((ch) => (ch >= ' ' && ch <= '~' ? ch : `\\u${ch.codePointAt(0).toString(16).padStart(4, '0')}`))
+    .join('')
+}
+
+async function get(url, fetchImpl, seen) {
   if (!url.startsWith('https://')) throw new SourceUnread(`not https: ${url}`)
   const signal = AbortSignal.timeout(FETCH_TIMEOUT_MS)
   let response
@@ -101,8 +120,12 @@ async function get(url, fetchImpl) {
     }
     throw new SourceUnread(`the source did not answer (${cause || error.message || 'no reason given'})`)
   }
-  if (!response.ok) throw new SourceUnread(`the source answered ${response.status}`)
   const body = await response.text()
+  // Recorded BEFORE any verdict, and on the refusal paths too. A transcript
+  // written only when the read succeeded would leave the one state a reader
+  // most wants explained — a figure that went unread — with nothing behind it.
+  if (seen) seen.push({ locator: url, status: response.status, bytes: body.length, prefix: served(body) })
+  if (!response.ok) throw new SourceUnread(`the source answered ${response.status}`)
   if (body.length > MAX_BYTES) throw new SourceUnread(`the body exceeded the ${MAX_BYTES}-byte cap`)
   try {
     return JSON.parse(body)
@@ -124,8 +147,8 @@ export const READERS = {
    * because a streak ending in a failure is a streak of zero nights; and
    * never-run gives a measured zero, because we looked and nothing has run.
    */
-  async invariantRun(figure, { fetch }) {
-    const doc = await get(figure.source.locator, fetch)
+  async invariantRun(figure, { fetch, seen }) {
+    const doc = await get(figure.source.locator, fetch, seen)
     if (doc.never_run === true) {
       return { state: 'measured', value: 0, note: 'The source answered: no run has ever been recorded.' }
     }
@@ -157,8 +180,8 @@ export const READERS = {
    * with a related reading beside it, never a holder count of zero — and the
    * related reading is labelled as the settlement count it is.
    */
-  async railHolders(figure, { fetch }) {
-    const doc = await get(figure.source.locator, fetch)
+  async railHolders(figure, { fetch, seen }) {
+    const doc = await get(figure.source.locator, fetch, seen)
     const entries = Array.isArray(doc.entries) ? doc.entries : null
     const size = doc.head && typeof doc.head.size === 'number' ? doc.head.size : null
     if (entries === null || size === null) {
@@ -207,8 +230,8 @@ export const READERS = {
    * over zero settlements vouches for nothing and reads exactly like a count
    * of zero over a thousand, so an empty feed is `unread`.
    */
-  async feeBearingSettlements(figure, { fetch }) {
-    const doc = await get(figure.source.locator, fetch)
+  async feeBearingSettlements(figure, { fetch, seen }) {
+    const doc = await get(figure.source.locator, fetch, seen)
     const rows = Array.isArray(doc.settlements) ? doc.settlements : null
     if (rows === null) throw new SourceUnread('the feed answered 200 but carried no settlements array')
     if (rows.length === 0) {
@@ -350,13 +373,19 @@ export function progressOf(reading, cell) {
  * Read every figure. One figure's failure never fails another's: a reader that
  * throws is that figure's `unread`, with the reason it threw.
  */
-export async function readScoreboard({ config, fetch, now = () => new Date() } = {}) {
+export async function readScoreboard({ config, fetch, readers = READERS, now = () => new Date() } = {}) {
   const cfg = config ?? loadConfig()
   const figures = []
   for (const figure of cfg.figures) {
     let reading
+    // One transcript per figure. The reader pushes what each locator actually
+    // served — status, bytes and a short escaped prefix — and the gates below
+    // require it wherever the figure claims a number.
+    const seen = []
     try {
-      reading = await READERS[figure.reader](figure, { fetch })
+      const reader = readers[figure.reader]
+      if (!reader) throw new Error(`${figure.id}: names reader "${figure.reader}", which this board has none of`)
+      reading = await reader(figure, { fetch, seen })
     } catch (error) {
       reading = unread(
         error instanceof SourceUnread
@@ -374,11 +403,45 @@ export async function readScoreboard({ config, fetch, now = () => new Date() } =
     if (reading.state === 'absent' && (reading.reason ?? '').length < MIN_REASON) {
       throw new Error(`${figure.id}: an absent figure must say why, in at least ${MIN_REASON} characters`)
     }
+
+    // ── The gap an adversarial reader found, and the one this cannot close ──
+    //
+    // Everything above holds the reader. Nothing held the committed READING,
+    // and a verifier proved it the obvious way: it hand-typed
+    // `rails-holders` from `absent/null` to `measured`, value 48213, with a
+    // note reading "Flashy Rails now serves 48,213 distinct holders", and the
+    // whole suite stayed green — 31 scoreboard tests, 78 standalone, 301
+    // vitest, lint clean. A number nobody read, in the published artifact, on
+    // the one item whose entire purpose is that a figure is read and not typed.
+    //
+    // What can be held offline: a figure may not CLAIM a number without a
+    // transcript of the source answering, and a figure whose config says
+    // nothing publishes it may not carry one at all. That does not prove the
+    // number — only the source can, and only at the moment it was asked. It
+    // makes a fabricated one require a forged transcript beside it, which is a
+    // different and far more visible act than editing one digit.
+    const hasLocator = figure.source.locator !== null && figure.source.locator !== undefined
+    if (NUMERIC.has(reading.state) && hasLocator && seen.length === 0) {
+      throw new Error(
+        `${figure.id}: claims a ${reading.state} value and carries no transcript of its source answering — ` +
+          'a figure read from an https locator records what that locator served, or it is a typed number',
+      )
+    }
+    if (!hasLocator && seen.length > 0) {
+      throw new Error(`${figure.id}: has no locator and yet recorded ${seen.length} answer(s) — one of the two is wrong`)
+    }
     figures.push({
       id: figure.id,
       question: figure.question,
       unit: figure.unit,
-      source: { name: figure.source.name, locator: figure.source.locator },
+      source: {
+        name: figure.source.name,
+        locator: figure.source.locator,
+        // Null rather than absent for a figure nothing publishes, so the
+        // difference between "asked and recorded" and "there was nothing to
+        // ask" is a value a reader can see rather than a missing key.
+        answered: seen.length ? seen : null,
+      },
       ...reading,
       targets: {
         in90Days: { ...figure.targets.in90Days, dueBy: dueBy(cfg.window.since, cfg.window.days.in90Days) },
