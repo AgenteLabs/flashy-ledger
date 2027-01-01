@@ -1,23 +1,28 @@
 # shipped/1 — what this repository shipped, derived from its own history.
 #
 # The log is a generated artifact, like a lockfile: it is regenerated here and
-# committed, never hand-edited. `paths-ignore` covers the files this workflow
-# writes, so the commit it makes does not trigger it again.
+# committed, never hand-edited. `paths-ignore` covers the two record files this
+# workflow writes most often; the commit it makes also carries `[skip ci]`,
+# which is what actually stops it re-triggering on DEVLOG.md or the served
+# devlog fragment.
 #
 # The served copy is the PUBLIC PROJECTION and is written by the emitter, not
 # copied by a step here — a copy step can be forgotten, and forgetting it would
-# publish private entries at a URL.
+# publish private entries at a URL. It is written into `site/`, the one
+# directory a host serves (`.deploy/config.json`); `public/` has several other
+# writers, so a projection there would sit among files nothing declares.
 #
-# Everything lands `private`. Changing that is one field in
-# .shiplog/config.json, and it is the decision that publishes this repository's
-# shipping to anyone who asks.
+# `.shiplog/config.json` sets `visibility: "public"`, so entries land public
+# and the projection carries them. An earlier version of this comment said
+# everything lands `private`; measured on 2027-01-01 that was false for all
+# 107 entries, and this record now has a host pointed at it.
 name: Shiplog
 
 on:
   push:
     paths-ignore:
       - 'shiplog.fragment.json'
-      - 'public/.well-known/shiplog.json'
+      - 'site/.well-known/shiplog.json'
   schedule:
     # Daily, so a log stays current even in a quiet week — and so a repository
     # that stops shipping says so by standing still rather than by going stale.

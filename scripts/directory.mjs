@@ -132,10 +132,16 @@ for (const [domain, name] of PROPERTIES) {
 // day somebody deletes the file, and a declared surface that cannot be fetched
 // is worse than an undeclared one: it is a promise in the record with nothing
 // behind it.
+//
+// The three record projections moved from `public/` to `site/` when this
+// repository grew a served directory: `public/` already had four writers, so
+// anything a later script dropped there would be served the moment it landed.
+// Both paths are candidates because detection is about whether the surface
+// exists at all, and a checkout of an older commit still has the old one.
 const SURFACE_PATHS = [
-  ['backlog/1', 'backlog.json', ['public/.well-known/backlog.json']],
-  ['shipped/1', 'shiplog.json', ['public/.well-known/shiplog.json']],
-  ['checkpoint/1', 'checkpoint.json', ['public/.well-known/checkpoint.json']],
+  ['backlog/1', 'backlog.json', ['site/.well-known/backlog.json', 'public/.well-known/backlog.json']],
+  ['shipped/1', 'shiplog.json', ['site/.well-known/shiplog.json', 'public/.well-known/shiplog.json']],
+  ['checkpoint/1', 'checkpoint.json', ['site/.well-known/checkpoint.json', 'public/.well-known/checkpoint.json']],
   ['flashyos/1', 'flashyos.json', ['public/.well-known/flashyos.json', 'well-known/flashyos.json', 'src/app/.well-known/flashyos.json']],
   ['aao/0.1', 'flashyos-charter.json', ['public/.well-known/flashyos-charter.json', 'src/app/.well-known/flashyos-charter.json']],
 ]

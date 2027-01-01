@@ -360,11 +360,22 @@ longer exists, so a rename cannot quietly hollow out the spec.
 own commit history by `vendor-shiplog.mjs` (`devlog/1`; see
 `packages/shiplog/SPEC.md` in flashyos). It regenerates on every push and is
 never hand-edited. `.shiplog/config.json` also serves it at
-`public/.well-known/devlog.fragment.json`, matching how `shiplog.json` is
-already served from the same directory — no live deployment for this
-repository was confirmed while wiring this up (it publishes to GitHub
-Packages; nothing here deploys a website), so treat that served copy's actual
-reachability as unverified rather than assumed.
+`site/.well-known/devlog.fragment.json`, matching how `shiplog.json` is
+already served from the same directory.
+
+`site/` is the served directory, and it is a different directory from
+`public/` on purpose: `public/` already has several writers, so a file a later
+script dropped there would be served the moment it landed. `site/`'s only
+writers are the record emitters themselves — `vendor-shiplog.mjs`,
+`vendor-backlog.mjs` and `vendor-checkpoint.mjs` each write their own public
+projection there, so a projection cannot fall behind its record through a
+copy step somebody forgot.
+
+`.deploy/config.json` declares the host (`deploy/1`; see `packages/deploy/SPEC.md`
+in flashyos). Its one target is `declared` rather than `live`: the project is
+wired to this repository at root `site`, and no fetch of the deployed surface
+has been made from here, so whether it actually serves is unverified rather
+than assumed. Committed is not served, and only a fetch settles it.
 
 ## The npm version
 
