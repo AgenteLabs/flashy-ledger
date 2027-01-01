@@ -157,12 +157,42 @@ describe('the served record', () => {
     expect(unexplained, `served by nothing that declares them: ${unexplained.join(', ')}`).toEqual([]);
   });
 
+  it('the path under the served root is the estate convention, pinned by name', () => {
+    // The one list this file deliberately types, because everything above is
+    // derived from the configs — which is right for the questions those tests
+    // ask and blind to a coordinated rename. An independent review proved it:
+    // renaming site/.well-known/ to site/records/ and repointing all four
+    // configs passed the whole suite while every public URL changed. The URL
+    // is a CONTRACT, not a convention of this repository's own: flashy-
+    // network's register fetches /.well-known/<file> and every sibling serves
+    // the same shape, so the under-root path is asserted literally. A derived
+    // convention is no convention at all.
+    const expected: Record<string, string> = {
+      'shiplog.fragment.json': `${SERVED_DIR}/.well-known/shiplog.json`,
+      'devlog.fragment.json': `${SERVED_DIR}/.well-known/devlog.fragment.json`,
+      'backlog.fragment.json': `${SERVED_DIR}/.well-known/backlog.json`,
+      'checkpoint.json': `${SERVED_DIR}/.well-known/checkpoint.json`,
+    };
+    for (const p of projections()) {
+      expect(p.served, `${p.record}'s public URL moved — every fetcher and the register still ask for the old one`).toBe(expected[p.record]);
+    }
+  });
+
   it('no record projection is left behind in the directory that has other writers', () => {
     // The move is only real if the old copies are gone. A stale projection
     // still committed under `public/` is a second, older answer to the same
     // question — and `public/` is a build input elsewhere in this repository,
     // so a reader cannot tell which of the two is current.
-    const leftovers = filesUnder('public').filter((f) => /\/(shiplog|backlog|checkpoint|devlog)[.a-z]*\.json$/.test(f));
+    // With its own vacuity guard: an independent review measured that moving
+    // public/ aside passed this walk (it walked nothing) while two tests
+    // elsewhere VANISHED rather than failed. public/ deliberately keeps four
+    // non-record surfaces; two are pinned here so an empty walk cannot pass
+    // as a clean one.
+    const files = filesUnder('public');
+    for (const kept of ['public/.well-known/flashyos-charter.json', 'public/.well-known/frontdoor.json']) {
+      expect(files, `${kept} is gone — public/ was emptied or moved, and this walk would have passed over nothing`).toContain(kept);
+    }
+    const leftovers = files.filter((f) => /\/(shiplog|backlog|checkpoint|devlog)[.a-z]*\.json$/.test(f));
     expect(leftovers, `record projections still under public/: ${leftovers.join(', ')}`).toEqual([]);
   });
 
