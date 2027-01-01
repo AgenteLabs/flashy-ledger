@@ -10,12 +10,11 @@ import { describe, expect, it } from 'vitest';
  * `emit`, derived from the same commit history the ship log already reads;
  * nothing here shapes them a second time.
  *
- * `.shiplog/config.json` already serves `shiplog.json` from
- * `public/.well-known/` — no confirmed live deployment was found for this
- * repository (it publishes an npm package; no Vercel/Pages/deploy workflow
- * exists here), so that served copy's reachability is unverified and
- * pre-existing. `serveDevlog` matches the SAME established local pattern
- * rather than inventing a new one.
+ * `.shiplog/config.json` serves `shiplog.json` and this fragment from `site/`,
+ * the directory a host actually serves (`.deploy/config.json`). Whether the
+ * deployed surface answers over https is unverified here and is not this file's
+ * question: what it asks is whether the served copy IS the record. The broader
+ * check over all four projections is `tests/served-record.test.ts`.
  */
 const root = join(__dirname, '..');
 const read = (...p: string[]) => readFileSync(join(root, ...p), 'utf8');
@@ -70,11 +69,14 @@ describe('devlog/1', () => {
     }
   });
 
-  it('the served copy under public/.well-known carries the same entries as the emitted fragment, per the config that owns it', () => {
+  it('the served copy carries the same entries as the emitted fragment, at the path the config that owns it names', () => {
     const config = json('.shiplog', 'config.json') as ShiplogConfig;
-    expect(config.serveDevlog).toBe('public/.well-known/devlog.fragment.json');
+    // Read the path off the config rather than restating it: the config is
+    // what the emitter obeys, so a test that types its own copy of the path
+    // goes on passing against a file nothing writes any more.
+    expect(config.serveDevlog).toBeTruthy();
     const root = json('devlog.fragment.json') as DevlogFragment;
-    const served = json('public', '.well-known', 'devlog.fragment.json') as DevlogFragment;
+    const served = json(config.serveDevlog as string) as DevlogFragment;
     // Not byte-identical: the emitter stamps each write with its own
     // `new Date().toISOString()`, a few milliseconds apart.
     expect(served.devlog).toBe(root.devlog);

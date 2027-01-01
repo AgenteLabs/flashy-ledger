@@ -1,0 +1,18 @@
+{
+  "contract": "deploy/1",
+  "x-comment": "Where this repository is hosted, declared where a machine can check it. The Vercel project was created on 2027-01-01 against `site/`, the directory the record emitters write their public projections into; `public/` is not served and is deliberately not a target. See packages/deploy/SPEC.md in flashyos.",
+  "targets": [
+    {
+      "domain": "flashy-ledger-record.vercel.app",
+      "host": "vercel",
+      "root": "site",
+      "framework": "other",
+      "branch": "main",
+      "state": "declared",
+      "www": "none",
+      "dns": {
+        "registrar": "other"
+      }
+    }
+  ]
+}

@@ -4,5 +4,5 @@
     "shiplog.fragment.json",
     "directory.fragment.json"
   ],
-  "serve": "public/.well-known/checkpoint.json"
+  "serve": "site/.well-known/checkpoint.json"
 }

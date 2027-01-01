@@ -13,7 +13,7 @@ on:
   push:
     paths-ignore:
       - 'backlog.fragment.json'
-      - 'public/.well-known/backlog.json'
+      - 'site/.well-known/backlog.json'
   pull_request:
   schedule:
     # Daily. Items decay, so a fragment that is a month old under-reports how

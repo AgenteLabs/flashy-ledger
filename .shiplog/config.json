@@ -15,6 +15,6 @@
   "visibility": "public",
   "lexicon": "imperative",
   "prBase": "https://github.com/FlashyLabs/flashy-ledger/pull/",
-  "serve": "public/.well-known/shiplog.json",
-  "serveDevlog": "public/.well-known/devlog.fragment.json"
+  "serve": "site/.well-known/shiplog.json",
+  "serveDevlog": "site/.well-known/devlog.fragment.json"
 }
