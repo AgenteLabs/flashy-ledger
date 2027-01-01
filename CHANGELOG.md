@@ -37,7 +37,7 @@ versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   refused as over-precise rather than silently rounded — which is what its
   own contract always said it did.
 
-## [2.0.0] — pending first publish
+## [2.0.0] — published 2026-11-10
 
 ### Changed — BREAKING (scope rename, not an API change)
 
@@ -47,15 +47,15 @@ versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   is the 1.0.1 tree under a new name. The major version moves (1.0.1 -> 2.0.0,
   skipping 1.0.2/1.1.0) because
   [`flashy-rails`](https://github.com/AgenteLabs/flashy-rails)'s own
-  `package.json` already declares `"@flashynetwork/ledger": "^2.0.0"` and
-  currently 404s installing it — 2.0.0 under the new scope is the version that
-  actually satisfies that range; a 1.0.2 under the old scope would not have.
+  `package.json` already declared `"@flashynetwork/ledger": "^2.0.0"` and was
+  404ing on it — 2.0.0 under the new scope is the version that satisfies that
+  range; a 1.0.2 under the old scope would not have.
   `@flashyos/ledger` versions up to 1.0.1 remain on the registry — nothing is
-  ever unpublished — and are deprecated via a separate, human-triggered
-  workflow (`.github/workflows/deprecate-old-scope.yml`) pointing consumers at
-  the new name.
+  ever unpublished — and **are not deprecated**: read on 2027-01-01, 1.0.1
+  carries no `deprecated` field, so the human-triggered
+  `.github/workflows/deprecate-old-scope.yml` has yet to be dispatched.
 
-## [1.0.1] — pending first publish
+## [1.0.1] — published 2026-10-26
 
 ### Changed
 

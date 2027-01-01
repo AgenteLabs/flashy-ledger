@@ -1,4 +1,4 @@
-# flashy-ledger — `@flashyos/ledger`
+# flashy-ledger — `@flashynetwork/ledger`
 
 An append-only, multi-asset, storage-agnostic settlement ledger, published as
 a TypeScript library (ESM and CJS builds, no runtime dependencies; `mongodb`
@@ -8,8 +8,8 @@ ClaimYour.Gold (hash chains computed here, written through Prisma, and the
 nightly Merkle anchor) and flashy.gold (read-only, through `GoldLedgerReader`).
 There is no deployed website: what ships is a package — which is why the
 estate fold-coverage survey reads this as a record repository with no served
-URL rather than a gap — and as of 2026-09-28 it is **not yet on the public npm
-registry** (see Publishing).
+URL rather than a gap. It **is** on the public npm registry: `npm view` of
+`@flashynetwork/ledger` answered `2.0.0` on **2027-01-01** (see Publishing).
 
 ## Commands
 
@@ -206,17 +206,63 @@ Neither is this spec's concern to enforce — this module stays exactly as it
 was, with this section recording that the alternative was considered and
 measured, not skipped.
 
-## Publishing
+## Publishing — and the package has been renamed twice
 
-`publishConfig` targets `https://registry.npmjs.org/` with public access, and
-`.github/workflows/publish.yml` publishes there on a `v*` tag or a manual
-dispatch — **only** when the `NPM_TOKEN` secret is set; without it the job
-refuses before installing anything. GitHub Packages is no longer a target;
-versions up to 0.8.0 live there and stay there. `npm view @flashylabs/ledger`
-answered 404 on the public registry on 2026-09-28: the package is prepared
-for publication and not published. When the first publish lands, update
-README "Publishing" and add the row to `RELEASES.md` — the release ledger is
-hand-maintained by design.
+**The package is `@flashynetwork/ledger`, and it is published.** Measured
+against `registry.npmjs.org` on **2027-01-01**: `@flashynetwork/ledger@2.0.0`
+answers 200, is the `latest` tag, and was published **2026-11-10T04:35:07Z**.
+Its `gitHead` is `8f670bd`, which is exactly what `refs/tags/v2.0.0` on
+`origin` points at and is reachable from the shipping ref — so the estate rule
+that every published artefact traces to a commit the shipping ref reaches
+holds here, checked rather than assumed.
+
+**The rename trail, read from `package.json` at every commit that touched it
+rather than from anybody's account of it.** Each row is the commit that
+introduced the name:
+
+| Scope | Introduced by | Date | On public npm (read 2027-01-01) |
+|---|---|---|---|
+| `@flashy/ledger` | `a18cfad` | 2026-08-12 | 404 — never published there |
+| `@flashylabs/ledger` | `a558791` | 2026-08-19 | 404 — 0.1.2–0.8.0 are on GitHub Packages only |
+| `@flashyos/ledger` | `c00c482` | 2026-10-26 | **1.0.1**, published 2026-10-26T12:51:10Z |
+| `@flashynetwork/ledger` | `eedd5bc` | 2026-11-05 | **2.0.0**, published 2026-11-10T04:35:07Z |
+
+`@flashylabs` died because GitHub Packages ties a scope to the account and the
+account was renamed `FlashyLabs` → `AgenteLabs`, so consumers began 404ing on
+`@flashylabs/ledger@0.8.0`. **Why the scope then moved again, from `@flashyos`
+to `@flashynetwork` five weeks later, is not settled by anything committed
+here.** Every source in this repository calls it "an estate-wide npm scope
+reorganisation" and cites the others; none of them says who decided it or on
+what grounds, and the decision is not recorded in this repository. The one
+consequence that *is* documented, in the rename commit's own message, is the
+version jump: `flashy-rails` already declared `"@flashynetwork/ledger":
+"^2.0.0"`, so 2.0.0 under the new scope is the version that satisfies a range
+a real consumer had already written, and a 1.0.2 under the old scope would
+not have. Do not write a fuller rename story than that without a source.
+
+`publishConfig` targets `https://registry.npmjs.org/` with public access.
+`.github/workflows/publish.yml` publishes there on a pushed `v*` tag or a
+manual dispatch, and refuses before installing anything unless
+**`NPM_TOKEN_FLASHYNETWORK_CI`** is set (falling back to `NPM_TOKEN`) — the
+secret name changed with the scope. GitHub Packages is no longer a target;
+versions up to 0.8.0 live there and stay there, and nothing here publishes to
+it any more.
+
+**Nothing is ever unpublished, and the old scope is not yet deprecated.**
+`@flashyos/ledger@1.0.1` is still on the registry and, read on 2027-01-01,
+carries **no `deprecated` field** — so `.github/workflows/deprecate-old-scope.yml`,
+which exists to point stragglers at the new name, has never been dispatched.
+It is `workflow_dispatch`-only by design; running it is an owner action.
+
+Both scopes also carry a `0.0.0-stage` version, published about ninety seconds
+before the real one each time (2026-10-26T12:49:31Z and 2026-11-10T04:33:30Z).
+Nothing committed here explains it; do not document it as intentional without
+a source.
+
+When a publish lands, add the row to `RELEASES.md` and a section to
+`CHANGELOG.md` — `tests/releases.test.ts` and `tests/docs-drift.test.ts` fail
+until both exist, and `tests/docs-drift.test.ts` also fails if this file's own
+title stops naming what `package.json` declares.
 
 ## Don't
 

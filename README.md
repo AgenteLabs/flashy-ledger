@@ -32,19 +32,20 @@ chain — without its rules changing.
 
 ### In the Flashy ecosystem
 
-- Powered by [@flashylabs/rails](https://github.com/AgenteLabs/flashy-rails) (consent-gated settlement on ledger)
+- Powered by [flashy-rails](https://github.com/AgenteLabs/flashy-rails) (consent-gated settlement on ledger)
 - Adopted by [ClaimYour.Gold](https://claimyour.gold) (rewards settlement)
 - Foundation for the full integration example at [flashy-network](https://flashynetwork.com)
 
 ### See also
 
-- [@flashylabs/rails](https://github.com/AgenteLabs/flashy-rails) — Consent layer on top of ledger
+- [flashy-rails](https://github.com/AgenteLabs/flashy-rails) — Consent layer on top of ledger
 - [Flashy Finance](https://flashy.financial) — Live financial rail (built on ledger + rails)
 - [flashy.tools](https://flashy.tools) — Full package catalog with discovery
 
 ## Quick start
 
-**Consumer** — once published (it is not yet; see **Publishing**, below):
+**Consumer** — published; `2.0.0` was the `latest` tag on
+`registry.npmjs.org` when this was read on 2027-01-01 (see **Publishing**):
 
 ```bash
 npm install @flashynetwork/ledger
@@ -315,23 +316,30 @@ has not been built.
 as part of an estate-wide npm scope reorganisation (decided 2026-11; see
 [`RELEASES.md`](./RELEASES.md)). This is the second rename this package has
 had: `@flashylabs/ledger` was published to GitHub Packages up to 0.8.0 and
-stopped resolving when the GitHub account was renamed to `@flashyos`;
-`@flashyos/ledger` then reached 1.0.1 on the public npm registry before this
-move. **Nothing is ever unpublished** — every `@flashyos/ledger` version up
-to 1.0.1 remains on the registry exactly as it was, and
+stopped resolving when the GitHub account was renamed;
+`@flashyos/ledger` then reached 1.0.1 on the public npm registry (published
+2026-10-26T12:51:10Z) before this move. **Nothing is ever unpublished** —
+every `@flashyos/ledger` version up to 1.0.1 remains on the registry exactly
+as it was, undeprecated when this was read on 2027-01-01, and
 [`.github/workflows/deprecate-old-scope.yml`](./.github/workflows/deprecate-old-scope.yml)
 exists to mark that scope deprecated, pointing anyone still installing it at
 `@flashynetwork/ledger` instead. That workflow is `workflow_dispatch`-only: a
 human runs it once, by hand, after confirming the new scope is actually live.
 
-As of this rename, `@flashynetwork/ledger@2.0.0` has not itself been
-published yet — `npm view @flashynetwork/ledger` has not been checked against
-the public registry since the rename landed in source. The version jumps
+**`@flashynetwork/ledger@2.0.0` is published.** Read against
+`registry.npmjs.org` on 2027-01-01: it answers 200, is the `latest` tag, and
+was published **2026-11-10T04:35:07Z** — five days after the rename landed in
+source (`eedd5bc`, 2026-11-05). Its `gitHead` is `8f670bd`, the commit
+`refs/tags/v2.0.0` points at. An earlier version of this paragraph said the
+publish had not happened and that the registry had not been checked; the
+second half was true and is why the first half went four weeks out of date
+unchallenged. The version jumps
 straight from 1.0.1 to 2.0.0 (skipping a 1.0.2 or 1.1.0) because
 [`flashy-rails`](https://github.com/AgenteLabs/flashy-rails)'s own
-`package.json` already declares `"@flashynetwork/ledger": "^2.0.0"` and
-currently 404s installing it — 2.0.0 under the new scope is the version that
-actually satisfies that range.
+`package.json` already declared `"@flashynetwork/ledger": "^2.0.0"` and was
+404ing on it — 2.0.0 under the new scope is the version that satisfies that
+range, and since the publish landed it does. Whether that consumer's own
+install is green is a fact about that repository and is not re-read here.
 
 `publishConfig` points at `https://registry.npmjs.org/` with `access:
 public`, and `.github/workflows/publish.yml` publishes there on a pushed

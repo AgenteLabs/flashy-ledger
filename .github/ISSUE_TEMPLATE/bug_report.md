@@ -25,7 +25,7 @@ assignees: ""
 
 ## Environment
 
-- `@flashyos/ledger` version:
+- `@flashynetwork/ledger` version:
 - Node version:
 - Store adapter (memory / mongo / your own):
 - If mongo: driver version, and whether `ensureIndexes()` has run
