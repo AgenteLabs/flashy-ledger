@@ -2,8 +2,46 @@
   "shipped": "1",
   "source": "repo/flashy-ledger",
   "org": "org/flashy-ledger",
-  "generated": "2027-01-01T04:28:17.575Z",
+  "generated": "2027-01-01T10:21:48.842Z",
   "entries": [
+    {
+      "id": "ship/flashy-ledger/96485b144ed5",
+      "repo": "repo/flashy-ledger",
+      "at": "2027-01-01T18:21:46+08:00",
+      "kind": "feature",
+      "title": "Merge pull request #22 from AgenteLabs/estate-hygiene",
+      "by": [
+        "person/michael"
+      ],
+      "asserted": "2027-01-01",
+      "assertedBy": "agent/flashy-ledger-ci",
+      "visibility": "public",
+      "detail": "Hygiene: SECURITY.md, CODE_OF_CONDUCT.md (and LICENSE where missing), emitted from flashyos",
+      "refs": {
+        "commit": "96485b144ed554494cffd815a381bc7275e2f93c",
+        "pr": "https://github.com/FlashyLabs/flashy-ledger/pull/22"
+      },
+      "digest": "4333282563934df9683a45cf61f1c4aa72e360cd5c609e7039fdf81d2598be02"
+    },
+    {
+      "id": "ship/flashy-ledger/b0003eaff58f",
+      "repo": "repo/flashy-ledger",
+      "at": "2027-01-01T18:21:37+08:00",
+      "kind": "feature",
+      "title": "Merge pull request #21 from AgenteLabs/rename-sweep",
+      "by": [
+        "person/michael"
+      ],
+      "asserted": "2027-01-01",
+      "assertedBy": "agent/flashy-ledger-ci",
+      "visibility": "public",
+      "detail": "Rename sweep: FlashyLabs is AgenteLabs",
+      "refs": {
+        "commit": "b0003eaff58f632cde5d8707a51647b0864d122c",
+        "pr": "https://github.com/FlashyLabs/flashy-ledger/pull/21"
+      },
+      "digest": "283958fd346f3305c35a860a7b488a41ee1df864b156e74da6ed35bcfd1cba0d"
+    },
     {
       "id": "ship/flashy-ledger/c7cfb89abdba",
       "repo": "repo/flashy-ledger",

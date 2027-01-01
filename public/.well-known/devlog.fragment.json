@@ -2,8 +2,22 @@
   "devlog": "1",
   "source": "repo/flashy-ledger",
   "org": "org/flashy-ledger",
-  "generated": "2027-01-01T04:28:17.578Z",
+  "generated": "2027-01-01T10:21:48.845Z",
   "entries": [
+    {
+      "id": "devlog/flashy-ledger/96485b144ed5",
+      "at": "2027-01-01T18:21:46+08:00",
+      "summary": "Merge pull request #22 from AgenteLabs/estate-hygiene",
+      "commitSha": "96485b144ed554494cffd815a381bc7275e2f93c",
+      "ref": "https://github.com/FlashyLabs/flashy-ledger/commit/96485b144ed554494cffd815a381bc7275e2f93c"
+    },
+    {
+      "id": "devlog/flashy-ledger/b0003eaff58f",
+      "at": "2027-01-01T18:21:37+08:00",
+      "summary": "Merge pull request #21 from AgenteLabs/rename-sweep",
+      "commitSha": "b0003eaff58f632cde5d8707a51647b0864d122c",
+      "ref": "https://github.com/FlashyLabs/flashy-ledger/commit/b0003eaff58f632cde5d8707a51647b0864d122c"
+    },
     {
       "id": "devlog/flashy-ledger/eedd5bc4ce1e",
       "at": "2026-11-05T18:47:27+07:00",
