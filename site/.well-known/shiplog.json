@@ -2,7 +2,7 @@
   "shipped": "1",
   "source": "repo/flashy-ledger",
   "org": "org/flashy-ledger",
-  "generated": "2027-01-01T11:15:15.685Z",
+  "generated": "2027-01-01T11:26:53.127Z",
   "entries": [
     {
       "id": "ship/flashy-ledger/fe601bdcdd55",
@@ -60,6 +60,24 @@
         "pr": "https://github.com/FlashyLabs/flashy-ledger/pull/21"
       },
       "digest": "283958fd346f3305c35a860a7b488a41ee1df864b156e74da6ed35bcfd1cba0d"
+    },
+    {
+      "id": "ship/flashy-ledger/a9d3438eeb7b",
+      "repo": "repo/flashy-ledger",
+      "at": "2027-01-01T11:26:25Z",
+      "kind": "other",
+      "title": "deploy/1: declared becomes live, on a fetch rather than a feeling",
+      "by": [
+        "agent/claude"
+      ],
+      "asserted": "2027-01-01",
+      "assertedBy": "agent/flashy-ledger-ci",
+      "visibility": "public",
+      "detail": "All four projections answered 200 at flashy-ledger-record.vercel.app — devlog 16\nentries, shiplog 111, checkpoint size 111, backlog 1 — and /package.json\nanswered 404, so the root confinement holds on the live host, not only in the\nproject settings. The state enum's own distinction is exactly this: declared is\nwired and unfetched, live is measured.\n\nCo-Authored-By: Claude Fable 5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01BEaXzktRU5ZPe3R2NY7CKD",
+      "refs": {
+        "commit": "a9d3438eeb7b4279079bd85c9ea77df6080cbe13"
+      },
+      "digest": "a6bffa0151c8124dd649b432a82ecd05c93b2f0e1c5e8db7bbd76d903bfa7f10"
     },
     {
       "id": "ship/flashy-ledger/4653e5225143",
