@@ -5,6 +5,7 @@ _see `devlog/1` in `packages/shiplog/SPEC.md` if that reads like it needs reconc
 
 ## 2027-01-01
 
+- Merge pull request #23 from AgenteLabs/deps-vitest-audit ([`fe601bdcdd55`](https://github.com/FlashyLabs/flashy-ledger/commit/fe601bdcdd55cbdf32f4b9872d6da8c0c9b36ce6))
 - Merge pull request #22 from AgenteLabs/estate-hygiene ([`96485b144ed5`](https://github.com/FlashyLabs/flashy-ledger/commit/96485b144ed554494cffd815a381bc7275e2f93c))
 - Merge pull request #21 from AgenteLabs/rename-sweep ([`b0003eaff58f`](https://github.com/FlashyLabs/flashy-ledger/commit/b0003eaff58f632cde5d8707a51647b0864d122c))
 

@@ -2,8 +2,15 @@
   "devlog": "1",
   "source": "repo/flashy-ledger",
   "org": "org/flashy-ledger",
-  "generated": "2027-01-01T10:21:48.844Z",
+  "generated": "2027-01-01T10:22:01.563Z",
   "entries": [
+    {
+      "id": "devlog/flashy-ledger/fe601bdcdd55",
+      "at": "2027-01-01T18:21:55+08:00",
+      "summary": "Merge pull request #23 from AgenteLabs/deps-vitest-audit",
+      "commitSha": "fe601bdcdd55cbdf32f4b9872d6da8c0c9b36ce6",
+      "ref": "https://github.com/FlashyLabs/flashy-ledger/commit/fe601bdcdd55cbdf32f4b9872d6da8c0c9b36ce6"
+    },
     {
       "id": "devlog/flashy-ledger/96485b144ed5",
       "at": "2027-01-01T18:21:46+08:00",
