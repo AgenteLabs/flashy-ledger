@@ -1,6 +1,6 @@
 {
   "contract": "deploy/1",
-  "x-comment": "Where this repository is hosted, declared where a machine can check it. The Vercel project was created on 2027-01-01 against `site/`, the directory the record emitters write their public projections into; `public/` is not served and is deliberately not a target. See packages/deploy/SPEC.md in flashyos.",
+  "x-comment": "Where this repository is hosted, declared where a machine can check it. The Vercel project was created on 2027-01-01 against `site/`, the directory the record emitters write their public projections into; `public/` is not served and is deliberately not a target. State moved declared -> live on 2027-01-01 after a fetch: all four projections answered 200 at the domain (devlog 16 entries, shiplog 111, checkpoint size 111, backlog 1) and /package.json answered 404, so the root confinement holds live. See packages/deploy/SPEC.md in flashyos.",
   "targets": [
     {
       "domain": "flashy-ledger-record.vercel.app",
@@ -8,7 +8,7 @@
       "root": "site",
       "framework": "other",
       "branch": "main",
-      "state": "declared",
+      "state": "live",
       "www": "none",
       "dns": {
         "registrar": "other"
