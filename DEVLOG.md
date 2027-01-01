@@ -3,6 +3,12 @@
 _This is the changelog. "Devlog" and "changelog" name the same document here —_
 _see `devlog/1` in `packages/shiplog/SPEC.md` if that reads like it needs reconciling._
 
+## 2027-01-01
+
+- Merge pull request #23 from AgenteLabs/deps-vitest-audit ([`fe601bdcdd55`](https://github.com/FlashyLabs/flashy-ledger/commit/fe601bdcdd55cbdf32f4b9872d6da8c0c9b36ce6))
+- Merge pull request #22 from AgenteLabs/estate-hygiene ([`96485b144ed5`](https://github.com/FlashyLabs/flashy-ledger/commit/96485b144ed554494cffd815a381bc7275e2f93c))
+- Merge pull request #21 from AgenteLabs/rename-sweep ([`b0003eaff58f`](https://github.com/FlashyLabs/flashy-ledger/commit/b0003eaff58f632cde5d8707a51647b0864d122c))
+
 ## 2026-11-05
 
 - Rename package to @flashynetwork/ledger, bump to 2.0.0 (#28) ([`eedd5bc4ce1e`](https://github.com/FlashyLabs/flashy-ledger/commit/eedd5bc4ce1e457255b61c7c922e9348c51abae9))

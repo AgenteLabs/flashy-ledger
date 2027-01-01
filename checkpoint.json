@@ -1,10 +1,10 @@
 {
   "checkpoint": "1",
   "origin": "repo/flashy-ledger",
-  "size": 107,
-  "root": "1498ccd89d25cfa1eaf84dbc7eb81d3860f4ac341e4d83b6a86ed2d2f8ee7c95",
-  "at": "2027-01-01T10:21:22.990Z",
+  "size": 111,
+  "root": "9e823f291f0ddb5016f7678a6f66a3370aa6878707b7ab6f96749f3bc15c94e5",
+  "at": "2027-01-01T11:14:28.479Z",
   "counts": {
-    "shipped": 107
+    "shipped": 111
   }
 }
