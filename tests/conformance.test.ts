@@ -292,6 +292,47 @@ describe.each(harnesses.filter((h) => !h.skip))('$name', ({ make }) => {
     expect(await store.readEntries({ tenantId: 'flashy', identityId: id, assetId: GOLD.id })).toHaveLength(2)
   })
 
+  it('refuses an entry whose previousHash matches nothing in its chain, and writes nothing', async () => {
+    // The fabricated-head case. The head-race test above reuses a REAL head
+    // twice; this one presents a previousHash that exists nowhere in the
+    // chain — the shape a caller produces by posting against state read from
+    // the wrong chain or tenant. A uniqueness index cannot refuse a value
+    // that is absent, so an adapter leaning on its index alone lands the
+    // orphan and serves its balanceAfter as the head — which is exactly how
+    // the Mongo adapter diverged from the reference while both stayed green.
+    const id = 'id_fabricated_head'
+    await store.append(await propose(store, id, 100, `${id}:fund`))
+
+    const fabricated = post(
+      { balance: fromDecimal(100, GOLD.decimals), headHash: 'a'.repeat(64) },
+      {
+        tenantId: 'flashy', identityId: id, asset: GOLD, amount: fromDecimal(-10, GOLD.decimals),
+        kind: 'SPEND', source: { type: 'test' }, idempotencyKey: `${id}:orphan`, occurredAt: new Date('2026-08-13T12:00:00Z'),
+      },
+    )
+
+    await expect(store.append(fabricated)).rejects.toThrow(/chain head moved/)
+
+    const after = await store.readState({ tenantId: 'flashy', identityId: id, assetId: GOLD.id })
+    expect(after.balance).toBe(10000)
+    expect(after.headHash).not.toBe(fabricated.hash)
+    expect(await store.readEntries({ tenantId: 'flashy', identityId: id, assetId: GOLD.id })).toHaveLength(1)
+  })
+
+  it('refuses a fabricated head on an empty chain, whose only valid previousHash is null', async () => {
+    const id = 'id_fabricated_first'
+    const orphan = post(
+      { balance: fromDecimal(50, GOLD.decimals), headHash: 'b'.repeat(64) },
+      {
+        tenantId: 'flashy', identityId: id, asset: GOLD, amount: fromDecimal(-10, GOLD.decimals),
+        kind: 'SPEND', source: { type: 'test' }, idempotencyKey: `${id}:orphan`, occurredAt: new Date('2026-08-13T12:00:00Z'),
+      },
+    )
+
+    await expect(store.append(orphan)).rejects.toThrow(/chain head moved/)
+    expect(await store.readEntries({ tenantId: 'flashy', identityId: id, assetId: GOLD.id })).toHaveLength(0)
+  })
+
   it('declares whether it can commit several entries together', () => {
     // Not every store can, which is why this is a capability check rather than
     // an assumption. A caller that needs transfers has to ask.
@@ -370,6 +411,72 @@ describe.each(harnesses.filter((h) => !h.skip))('$name — transfers', ({ make }
     const after = await store.readState({ tenantId: 'flashy', identityId: id, assetId: GOLD.id })
     expect(after.balance).toBe(10000)
     expect(await store.readEntries({ tenantId: 'flashy', identityId: id, assetId: GOLD.id })).toHaveLength(1)
+  })
+
+  it('refuses a batch carrying a fabricated chain head, and lands nothing', async () => {
+    // The single-entry fabricated-head case, reached through the batch path:
+    // a good entry followed by one whose previousHash matches nothing. The
+    // head the second is checked against must include the first, staged in
+    // the same batch — and the refusal must take the staged entry with it.
+    const id = 'id_batch_fabricated'
+    await store.append(await propose(store, id, 100, `${id}:fund`))
+    const state = await store.readState({ tenantId: 'flashy', identityId: id, assetId: GOLD.id })
+
+    const good = post(state, {
+      tenantId: 'flashy', identityId: id, asset: GOLD, amount: fromDecimal(-10, GOLD.decimals),
+      kind: 'SPEND', source: { type: 'test' }, idempotencyKey: `${id}:good`, occurredAt: new Date('2026-08-13T12:00:00Z'),
+    })
+    const orphan = post(
+      { balance: fromDecimal(100, GOLD.decimals), headHash: 'c'.repeat(64) },
+      {
+        tenantId: 'flashy', identityId: id, asset: GOLD, amount: fromDecimal(-10, GOLD.decimals),
+        kind: 'SPEND', source: { type: 'test' }, idempotencyKey: `${id}:orphan`, occurredAt: new Date('2026-08-13T12:00:00Z'),
+      },
+    )
+
+    await expect(store.appendAll([good, orphan])).rejects.toThrow(/chain head moved/)
+
+    const after = await store.readState({ tenantId: 'flashy', identityId: id, assetId: GOLD.id })
+    expect(after.balance).toBe(10000)
+    expect(await store.readEntries({ tenantId: 'flashy', identityId: id, assetId: GOLD.id })).toHaveLength(1)
+  })
+
+  it('deduplicates a key replayed inside one batch, and folds the amount once', async () => {
+    // Port contract §2 does not say "across calls": a batch carrying the same
+    // key twice is a replay like any other. The Mongo adapter has always
+    // deduplicated it — its in-transaction read sees the transaction's own
+    // earlier insert — while the reference updated its key map only after
+    // staging, published BOTH entries, and handed every later replay the
+    // wrong original.
+    const id = 'id_batch_replay'
+    const key = `${id}:once`
+    const state = await store.readState({ tenantId: 'flashy', identityId: id, assetId: GOLD.id })
+    const first = post(state, {
+      tenantId: 'flashy', identityId: id, asset: GOLD, amount: fromDecimal(100, GOLD.decimals),
+      kind: 'EARN', source: { type: 'test' }, idempotencyKey: key, occurredAt: new Date('2026-08-13T12:00:00Z'),
+    })
+    const replay = post(
+      { balance: first.balanceAfter, headHash: first.hash },
+      {
+        tenantId: 'flashy', identityId: id, asset: GOLD, amount: fromDecimal(100, GOLD.decimals),
+        kind: 'EARN', source: { type: 'test' }, idempotencyKey: key, occurredAt: new Date('2026-08-13T12:00:00Z'),
+      },
+    )
+
+    const results = await store.appendAll([first, replay])
+    expect(results).toHaveLength(2)
+    expect(results[0]?.deduplicated).toBe(false)
+    expect(results[1]?.deduplicated).toBe(true)
+    expect(results[1]?.entry.id).toBe(results[0]?.entry.id)
+
+    const after = await store.readState({ tenantId: 'flashy', identityId: id, assetId: GOLD.id })
+    expect(after.balance).toBe(10000)
+    expect(await store.readEntries({ tenantId: 'flashy', identityId: id, assetId: GOLD.id })).toHaveLength(1)
+
+    // A later replay of the key still returns the ONE entry that landed.
+    const again = await store.append(first)
+    expect(again.deduplicated).toBe(true)
+    expect(again.entry.id).toBe(results[0]?.entry.id)
   })
 
   it('treats an empty batch as a no-op rather than an error', async () => {

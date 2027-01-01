@@ -74,7 +74,11 @@ production rows disagreed with their own balance movement. See ADR 0002.
 rather than rounding.
 
 **Proved by.** `ledger.test.ts` › *rejects precision the asset cannot hold rather than rounding it*,
-› *rejects non-finite and non-integer values*, and
+› *rejects non-finite and non-integer values*,
+› *accepts the allowed precision at every magnitude, not only below 10^7 minor units* —
+the parse is integer-exact by digit decomposition, because an absolute float
+tolerance falsely refused legitimate two-decimal amounts above roughly 10^7
+minor units depending on the mantissa — and
 › *adds exactly where floating point would not* — the last being the case the
 predecessor failed in production. The brand is a compile-time promise, so
 `post()` re-asserts it at runtime on the one path every entry takes:
@@ -113,7 +117,11 @@ refuses a duplicate even when two processes race — code in one file runs once 
 process, an index runs on every write from every process forever.
 
 **Proved by.** `conformance.test.ts` › *returns the original entry when a key is replayed, and writes nothing*,
-run against every adapter, and
+run against every adapter,
+› *deduplicates a key replayed inside one batch, and folds the amount once* —
+the contract does not say "across calls", and the reference implementation
+used to publish both entries of an in-batch replay while the Mongo adapter's
+in-transaction read deduplicated it — and
 › *still deduplicates a genuine replay within one tenant*, which guards the
 scoping change in I-6 from over-correcting into a lost deduplication. Under
 interleaving, `invariants-harness.test.ts`
@@ -280,13 +288,24 @@ credited the sum of both legs.
 
 **Enforced by.** `InMemoryLedgerStore.appendAll` computes the live head of each
 candidate's chain — including anything staged earlier in the same batch — and
-refuses a candidate whose `previousHash` is not that head, with the same error
-the Mongo path raises when its index refuses the insert. `postTransfer` refuses
-`from.identityId === to.identityId` outright, because no store can make two legs
-on one head mean anything.
+refuses a candidate whose `previousHash` is not that head.
+`MongoLedgerStore` refuses the same way (`assertOnHead`, before every insert,
+and inside the batch transaction so it sees the batch's own staged entries),
+with the same error; its unique index on `(tenantId, identityId, assetId,
+previousHash)` still settles a genuine race, because the check and the insert
+are two operations. The index alone was not equivalent, although an earlier
+version of this section said it was: a uniqueness constraint refuses a
+DUPLICATE head and by definition cannot refuse a FABRICATED one that matches
+nothing, so the adapter used to land an orphan entry — built against the wrong
+chain's state — that the reference refused, and serve its balance as the head.
+`postTransfer` refuses `from.identityId === to.identityId` outright, because no
+store can make two legs on one head mean anything.
 
-**Proved by.** `conformance.test.ts` › *refuses a second append on a head another append has already moved*
-and › *refuses a batch whose entries fork one chain, and lands neither*, both
+**Proved by.** `conformance.test.ts` › *refuses a second append on a head another append has already moved*,
+› *refuses a batch whose entries fork one chain, and lands neither*,
+› *refuses an entry whose previousHash matches nothing in its chain, and writes nothing*,
+› *refuses a fabricated head on an empty chain, whose only valid previousHash is null* and
+› *refuses a batch carrying a fabricated chain head, and lands nothing*, all
 run against every adapter; and `ledger.test.ts`
 › *refuses a transfer from an identity to itself, which would fork its chain and mint the amount*;
 `transfer-guards.test.ts` adds that the refusal comes first:

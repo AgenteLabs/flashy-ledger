@@ -5,6 +5,38 @@ versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- **`fromDecimal` no longer falsely refuses legitimate amounts above roughly
+  10^7 minor units.** The over-precision check compared a float product
+  against an absolute 1e-9 tolerance, which the product's representation
+  error outgrows with magnitude: `fromDecimal(1234567.89, 2)` threw
+  `PrecisionError` while neighbouring mantissas passed, so acceptance of a
+  valid two-decimal amount depended on its bits. The parse is now
+  integer-exact, decomposing the number's canonical decimal form, so it holds
+  at every magnitude `Minor` can. Value parsing only — the hash pre-image and
+  every sealed byte are untouched.
+- **`MongoLedgerStore` refuses an entry whose `previousHash` matches nothing
+  in its chain**, identically to the reference implementation. The unique
+  chain-head index refuses a duplicate head and cannot refuse a fabricated
+  one, so an entry built against the wrong chain's state used to insert
+  cleanly and be served as the head. `append` and `appendAll` now read the
+  live head (in-transaction for a batch) and refuse with the same
+  "chain head moved" error the reference raises; the index still settles
+  genuine races. The conformance suite now holds every adapter to it.
+- **`InMemoryLedgerStore.appendAll` deduplicates within a batch.** A batch
+  carrying the same `(tenantId, idempotencyKey)` twice published both entries
+  — the key map was updated only after staging — doubling the fold and
+  handing every later replay the wrong original, while the Mongo adapter's
+  in-transaction read already deduplicated it. The reference now matches.
+
+### Changed
+
+- `fromDecimal` refuses float noise it used to absorb: a value within 1e-9 of
+  the allowed grid but not on it (such as `0.1 + 0.2` at 2 decimals) is
+  refused as over-precise rather than silently rounded — which is what its
+  own contract always said it did.
+
 ## [2.0.0] — pending first publish
 
 ### Changed — BREAKING (scope rename, not an API change)
