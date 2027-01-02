@@ -2,8 +2,26 @@
   "shipped": "1",
   "source": "repo/flashy-ledger",
   "org": "org/flashy-ledger",
-  "generated": "2027-01-02T04:26:19.656Z",
+  "generated": "2027-01-02T08:34:40.250Z",
   "entries": [
+    {
+      "id": "ship/flashy-ledger/2ef8f3c00549",
+      "repo": "repo/flashy-ledger",
+      "at": "2027-01-02T08:33:37Z",
+      "kind": "feature",
+      "title": "Merge claude/fix-followons: the estate-bug register rows for this repository",
+      "by": [
+        "agent/claude"
+      ],
+      "asserted": "2027-01-02",
+      "assertedBy": "agent/flashy-ledger-ci",
+      "visibility": "public",
+      "detail": "Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01BEaXzktRU5ZPe3R2NY7CKD",
+      "refs": {
+        "commit": "2ef8f3c005497b6187609ec55630752708bedb75"
+      },
+      "digest": "07fb8bd8f529f737fa36cd2c0429217f8bbbbb708953b6cc46800aed94ca0124"
+    },
     {
       "id": "ship/flashy-ledger/fe601bdcdd55",
       "repo": "repo/flashy-ledger",
