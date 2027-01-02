@@ -5,7 +5,39 @@ versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-## [2.0.0] — pending first publish
+### Fixed
+
+- **`fromDecimal` no longer falsely refuses legitimate amounts above roughly
+  10^7 minor units.** The over-precision check compared a float product
+  against an absolute 1e-9 tolerance, which the product's representation
+  error outgrows with magnitude: `fromDecimal(1234567.89, 2)` threw
+  `PrecisionError` while neighbouring mantissas passed, so acceptance of a
+  valid two-decimal amount depended on its bits. The parse is now
+  integer-exact, decomposing the number's canonical decimal form, so it holds
+  at every magnitude `Minor` can. Value parsing only — the hash pre-image and
+  every sealed byte are untouched.
+- **`MongoLedgerStore` refuses an entry whose `previousHash` matches nothing
+  in its chain**, identically to the reference implementation. The unique
+  chain-head index refuses a duplicate head and cannot refuse a fabricated
+  one, so an entry built against the wrong chain's state used to insert
+  cleanly and be served as the head. `append` and `appendAll` now read the
+  live head (in-transaction for a batch) and refuse with the same
+  "chain head moved" error the reference raises; the index still settles
+  genuine races. The conformance suite now holds every adapter to it.
+- **`InMemoryLedgerStore.appendAll` deduplicates within a batch.** A batch
+  carrying the same `(tenantId, idempotencyKey)` twice published both entries
+  — the key map was updated only after staging — doubling the fold and
+  handing every later replay the wrong original, while the Mongo adapter's
+  in-transaction read already deduplicated it. The reference now matches.
+
+### Changed
+
+- `fromDecimal` refuses float noise it used to absorb: a value within 1e-9 of
+  the allowed grid but not on it (such as `0.1 + 0.2` at 2 decimals) is
+  refused as over-precise rather than silently rounded — which is what its
+  own contract always said it did.
+
+## [2.0.0] — published 2026-11-10
 
 ### Changed — BREAKING (scope rename, not an API change)
 
@@ -15,15 +47,15 @@ versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   is the 1.0.1 tree under a new name. The major version moves (1.0.1 -> 2.0.0,
   skipping 1.0.2/1.1.0) because
   [`flashy-rails`](https://github.com/AgenteLabs/flashy-rails)'s own
-  `package.json` already declares `"@flashynetwork/ledger": "^2.0.0"` and
-  currently 404s installing it — 2.0.0 under the new scope is the version that
-  actually satisfies that range; a 1.0.2 under the old scope would not have.
+  `package.json` already declared `"@flashynetwork/ledger": "^2.0.0"` and was
+  404ing on it — 2.0.0 under the new scope is the version that satisfies that
+  range; a 1.0.2 under the old scope would not have.
   `@flashyos/ledger` versions up to 1.0.1 remain on the registry — nothing is
-  ever unpublished — and are deprecated via a separate, human-triggered
-  workflow (`.github/workflows/deprecate-old-scope.yml`) pointing consumers at
-  the new name.
+  ever unpublished — and **are not deprecated**: read on 2027-01-01, 1.0.1
+  carries no `deprecated` field, so the human-triggered
+  `.github/workflows/deprecate-old-scope.yml` has yet to be dispatched.
 
-## [1.0.1] — pending first publish
+## [1.0.1] — published 2026-10-26
 
 ### Changed
 

@@ -74,6 +74,37 @@ describe('money', () => {
     expect(() => fromDecimal(0.5, 0)).toThrow(PrecisionError)
   })
 
+  it('accepts the allowed precision at every magnitude, not only below 10^7 minor units', () => {
+    // The old check multiplied and compared against an absolute 1e-9 epsilon,
+    // which the float product's representation error outgrows around 10^7
+    // minor units: 1234567.89 computed as 123456788.99999999 and was refused
+    // as over-precise while neighbouring mantissas passed, so acceptance of a
+    // legitimate two-decimal amount depended on its mantissa. Parsing the
+    // digits is exact, so it no longer does.
+    expect(fromDecimal(1234567.89, 2)).toBe(123456789) // the old failure point
+    expect(fromDecimal(10000000.13, 2)).toBe(1000000013)
+    expect(fromDecimal(-1234567.89, 2)).toBe(-123456789)
+    expect(fromDecimal(10000000000000.13, 2)).toBe(1000000000000013) // far above it
+    expect(fromDecimal(90071992547409.9, 2)).toBe(9007199254740990) // near the top of Minor's range
+  })
+
+  it('still refuses a parse past the exact integer range', () => {
+    expect(() => fromDecimal(99999999999999.98, 2)).toThrow(PrecisionError)
+    expect(() => fromDecimal(1e21, 2)).toThrow(PrecisionError)
+  })
+
+  it('refuses float noise instead of absorbing it, because absorbing it was rounding', () => {
+    // 0.1 + 0.2 is 0.30000000000000004: seventeen decimals of genuine
+    // precision the asset cannot hold. The old epsilon silently rounded it
+    // to 30 minor units; the contract has always said refuse, never round.
+    expect(() => fromDecimal(0.1 + 0.2, 2)).toThrow(PrecisionError)
+  })
+
+  it('reads exponent-form doubles at their decimal value', () => {
+    expect(fromDecimal(1.5e-3, 4)).toBe(15)
+    expect(() => fromDecimal(1e-7, 2)).toThrow(PrecisionError)
+  })
+
   it('rejects non-finite and non-integer values', () => {
     expect(() => fromDecimal(Number.NaN, 2)).toThrow(PrecisionError)
     expect(() => fromDecimal(Number.POSITIVE_INFINITY, 2)).toThrow(PrecisionError)

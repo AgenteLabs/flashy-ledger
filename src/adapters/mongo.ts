@@ -1,4 +1,4 @@
-import type { Collection, Db, MongoClient, ObjectId, OptionalId } from 'mongodb'
+import type { ClientSession, Collection, Db, MongoClient, ObjectId, OptionalId } from 'mongodb'
 import type { Entry, EntryKind, EntrySource } from '../domain/entry.js'
 import type { LedgerState, ProposedEntry } from '../domain/post.js'
 import { PrecisionError, ZERO, minor } from '../domain/money.js'
@@ -289,9 +289,40 @@ export class MongoLedgerStore implements TransactionalLedgerStore {
     )
   }
 
+  /**
+   * Refuse a candidate that does not chain onto the live head.
+   *
+   * The unique chain-head index (guarantee 2 above) refuses a DUPLICATE head —
+   * two appends that both read the same state — but a uniqueness constraint
+   * cannot refuse a `previousHash` that matches nothing: a candidate built
+   * against the wrong chain's state (another tenant's, another asset's) used
+   * to insert cleanly here and become the served head, while the reference
+   * implementation refused it. The adapters must agree, so the head is read
+   * and compared before the insert, with the same refusal the reference
+   * raises. The index stays what settles a genuine race: this check and the
+   * insert are two operations, and a head that moves between them still lands
+   * on the index, never past it.
+   */
+  private async assertOnHead(candidate: ProposedEntry, session?: ClientSession): Promise<void> {
+    const head = await this.entries.findOne(
+      this.scope(candidate.tenantId, candidate.identityId, candidate.assetId),
+      { sort: this.order(-1), ...(session ? { session } : {}) },
+    )
+    const headHash = head
+      ? String((head as unknown as Record<string, unknown>)[this.fields.hash])
+      : null
+    if (candidate.previousHash !== headHash) {
+      throw new Error(
+        `Concurrent append to ${candidate.identityId}/${candidate.assetId}: the chain head moved. Re-read state and retry.`,
+      )
+    }
+  }
+
   async append(proposed: ProposedEntry): Promise<AppendResult> {
     const existing = await this.findByIdempotencyKey(proposed.tenantId, proposed.idempotencyKey)
     if (existing) return { entry: existing, deduplicated: true }
+
+    await this.assertOnHead(proposed)
 
     try {
       const doc = this.doc(proposed)
@@ -358,6 +389,11 @@ export class MongoLedgerStore implements TransactionalLedgerStore {
             results.push({ entry: this.entry(existing), deduplicated: true })
             continue
           }
+
+          // Inside the session, so the head this reads includes anything the
+          // transaction itself has already inserted — the batch's own earlier
+          // entries — exactly as the reference implementation's staged heads do.
+          await this.assertOnHead(candidate, session)
 
           const doc = this.doc(candidate)
           const { insertedId } = await this.entries.insertOne(doc, { session })

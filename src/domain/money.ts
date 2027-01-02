@@ -40,19 +40,42 @@ export const ZERO = minor(0);
  * Rejects anything carrying more precision than the asset allows rather than
  * rounding it: silently rounding a member's balance invents or destroys value,
  * and doing so inside a ledger is indefensible.
+ *
+ * The check is integer-exact, by decomposing the number's own canonical
+ * decimal form (`String(value)`, the shortest digits that round-trip to this
+ * exact double) rather than by multiplying. The previous version multiplied
+ * and compared against an absolute 1e-9 epsilon, and a float product's
+ * representation error outgrows that epsilon around 10^7 minor units —
+ * `fromDecimal(1234567.89, 2)` computed 123456788.99999999 and was refused as
+ * over-precise while neighbouring mantissas passed. Digits have no epsilon to
+ * outgrow, at any magnitude `Minor` can hold. The same exactness removes the
+ * old tolerance's quiet rounding: a value within 1e-9 of the grid but not on
+ * it (float noise such as `0.1 + 0.2`) is now refused, which is what the
+ * contract above always said.
  */
 export function fromDecimal(value: number, decimals: number): Minor {
   if (!Number.isFinite(value)) {
     throw new PrecisionError(`Amount must be finite, got ${value}`);
   }
-  const scaled = value * 10 ** decimals;
-  const rounded = Math.round(scaled);
-  if (Math.abs(scaled - rounded) > 1e-9) {
+  // Every finite double prints as `-?digits(.digits)?(e±digits)?`.
+  const match = /^(-?)(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/.exec(String(value));
+  if (!match) {
+    throw new PrecisionError(`Amount must be a decimal number, got ${value}`);
+  }
+  const [, sign = '', whole = '0', fraction = '', exponent = '0'] = match;
+  // Digits to the right of the decimal point once the exponent is applied.
+  const places = fraction.length - Number(exponent);
+  if (places > decimals) {
     throw new PrecisionError(
       `${value} carries more precision than ${decimals} decimals permit`,
     );
   }
-  return minor(rounded);
+  // An exactly-parsed integer times a non-negative power of ten. `minor()`
+  // bounds both the digits and the product to the exact integer range, and
+  // IEEE multiplication is correctly rounded, so a product inside that range
+  // is the true product.
+  const scaled = minor(Number(sign + whole + fraction)) * 10 ** (decimals - places);
+  return minor(scaled);
 }
 
 /** Render minor units for display. Presentation only — never feed this back in. */

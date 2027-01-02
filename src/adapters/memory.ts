@@ -56,11 +56,17 @@ export class InMemoryLedgerStore implements TransactionalLedgerStore {
     // same head both land and the fold goes negative — a guarantee production
     // had and the executable specification did not.
     const heads = new Map<string, string>()
+    // The same discipline for the keys: the dedup lookup must see anything
+    // staged earlier in this batch, the way the Mongo adapter's in-transaction
+    // read sees the transaction's own earlier insert. `byKey` is only updated
+    // in the publish loop below, so without this map a batch replaying one key
+    // published BOTH entries — the fold doubled — and `byKey.set` then
+    // overwrote, handing every later replay the wrong original.
+    const stagedByKey = new Map<string, Entry>()
 
     for (const candidate of proposed) {
-      const existing = this.byKey.get(
-        InMemoryLedgerStore.scopedKey(candidate.tenantId, candidate.idempotencyKey),
-      )
+      const key = InMemoryLedgerStore.scopedKey(candidate.tenantId, candidate.idempotencyKey)
+      const existing = this.byKey.get(key) ?? stagedByKey.get(key)
       if (existing) {
         results.push({ entry: existing, deduplicated: true })
         continue
@@ -81,6 +87,7 @@ export class InMemoryLedgerStore implements TransactionalLedgerStore {
       const entry: Entry = { ...candidate, id: `entry_${++this.sequence}` }
       staged.push(entry)
       heads.set(chain, entry.hash)
+      stagedByKey.set(key, entry)
       results.push({ entry, deduplicated: false })
     }
 
